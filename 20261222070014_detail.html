@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#157878">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>【RW標案通知服務】</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.4;
+            margin: 0;
+            padding: 15px;
+            background-color: #f4f4f4;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .header-copy { min-width: 0; }
+
+        h1 {
+            margin: 0;
+            font-size: 1.6em;
+            font-weight: 500;
+        }
+
+        .query-date {
+            flex: 0 0 auto;
+            text-align: right;
+        }
+
+        .query-date-label {
+            display: block;
+            margin-bottom: 2px;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.72em;
+        }
+
+        .query-date-value {
+            display: block;
+            font-size: 0.96em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .content {
+            padding: 20px;
+            position: relative;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) minmax(170px, 240px);
+            gap: 10px;
+            padding: 14px 20px 4px;
+        }
+
+        .toolbar input {
+            width: 100%;
+            min-height: 44px;
+            box-sizing: border-box;
+            border: 1px solid #bac8cc;
+            border-radius: 5px;
+            background: #fff;
+            color: #263238;
+            padding: 9px 12px;
+            font: inherit;
+            font-size: 0.9em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 10px 20px 0;
+            border-bottom: 1px solid #dbe4e6;
+        }
+
+        .tab-button {
+            min-height: 44px;
+            flex: 0 0 auto;
+            padding: 9px 14px;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            color: #52656b;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .tab-button[aria-selected="true"] {
+            color: #075b65;
+            border-bottom-color: #0f766e;
+        }
+
+        .result-count {
+            padding: 8px 20px 0;
+            color: #52656b;
+            font-size: 0.82em;
+        }
+
+        .content {
+            padding: 8px 20px 20px;
+            position: relative;
+        }
+
+        .list-panel[hidden],
+        .tender-card[hidden] {
+            display: none !important;
+        }
+
+        .section-title {
+            color: #25464c;
+            padding: 12px 0 8px;
+            margin: 8px 0 10px;
+            border-bottom: 2px solid #14727b;
+            font-size: 1.05em;
+            font-weight: 700;
+            scroll-margin-top: 16px;
+        }
+
+        .section-title.appeal { border-bottom-color: #a65a2e; }
+        .section-title.reading { border-bottom-color: #38734e; }
+
+        .tender-card {
+            --type-color: #14727b;
+            position: relative;
+            margin: 0 0 12px;
+            padding: 14px 16px;
+            border: 1px solid #dce5e7;
+            border-left: 4px solid var(--type-color);
+            border-radius: 5px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(23, 48, 54, 0.06);
+        }
+
+        .tender-card.appeal { --type-color: #a65a2e; }
+        .tender-card.reading { --type-color: #38734e; }
+
+        .card-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .project-title {
+            min-width: 0;
+            margin: 0;
+            color: var(--type-color);
+            font-size: 1.08em;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .project-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .deadline {
+            flex: 0 0 auto;
+            padding: 6px 9px;
+            border-radius: 4px;
+            background: #eef3f4;
+            color: #334b50;
+            font-size: 0.82em;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .deadline-urgent {
+            background: #fff0e9;
+            color: #a6381e;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #e7f0f1;
+            color: #155b63;
+            font-size: 0.76em;
+            font-weight: 700;
+        }
+
+        .badge-way { background: #e8f2e9; color: #356344; }
+        .badge-revoked { background: #fae8e5; color: #9a3325; }
+
+        .project-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 18px;
+            margin-top: 12px;
+        }
+
+        .detail-item {
+            min-width: 0;
+            color: #35494e;
+            font-size: 0.88em;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-item strong {
+            display: block;
+            margin-bottom: 2px;
+            color: #65777b;
+            font-size: 0.82em;
+            font-weight: 600;
+        }
+
+        .budget-value {
+            color: #075b65;
+            font-size: 1.12em;
+            font-weight: 800;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .details-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 12px;
+            border: 1px solid #b8cacc;
+            border-radius: 4px;
+            color: #075b65;
+            font-size: 0.84em;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* 撤銷標示 */
+        .revoked-badge {
+            background: #dc3545;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 8px;
+            display: inline-block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+            font-style: italic;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .keywords-section {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 6px;
+        }
+
+            .keywords-section h4 {
+                color: #495057;
+                margin-bottom: 8px;
+                font-size: 1.05em;
+            }
+
+        blockquote {
+            background: white;
+            border-left: 6px solid #007bff;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-style: italic;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: #ddd;
+            margin: 12px 0;
+        }
+
+        /* 回到頂部按鈕 */
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 0.9em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+            .back-to-top.show {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .back-to-top:hover {
+                background: #0056b3;
+                transform: translateY(-2px);
+            }
+
+        /* 手機優化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+                font-size: 17px;
+            }
+
+            .header {
+                padding: 10px 15px;
+            }
+
+            h1 {
+                font-size: 1.2em;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .header { gap: 8px; }
+            .query-date-value { font-size: 0.82em; }
+            .query-date-label { font-size: 0.66em; }
+
+            .toolbar {
+                grid-template-columns: 1fr;
+                padding: 12px 14px 2px;
+            }
+
+            .tabs { padding-right: 14px; padding-left: 14px; }
+            .result-count { padding-right: 14px; padding-left: 14px; }
+            .content { padding: 6px 14px 16px; }
+            .tender-card { padding: 12px; }
+            .card-heading { display: block; }
+            .deadline { display: inline-block; margin-top: 8px; text-align: left; }
+            .project-details { gap: 8px 12px; }
+
+            .section-title {
+                font-size: 1.05em;
+                padding: 8px 12px;
+                margin: 15px 0 10px 0;
+            }
+
+            .keywords-section {
+                padding: 12px;
+                margin-top: 20px;
+            }
+
+            .back-to-top {
+                bottom: 15px;
+                right: 15px;
+                padding: 10px 12px;
+                font-size: 0.8em;
+            }
+        }
+
+        /* 更小螢幕優化 */
+        @media (max-width: 480px) {
+            .header { padding: 8px 10px; }
+            h1 { font-size: 1.05em; }
+            .query-date-value { font-size: 0.74em; }
+            .query-date-label { font-size: 0.62em; }
+                    flex: 0 0 auto;
+                min-width: 80px;
+                margin: 1px;
+                    white-space: nowrap;
+            }
+
+                .stat-date { min-width: 118px; }
+
+            .stat-number {
+                font-size: 1em;
+            }
+
+            .stat-label {
+                font-size: 0.65em;
+            }
+
+            .project-title { font-size: 1em; }
+            .project-details { grid-template-columns: 1fr 1fr; }
+            .detail-item { font-size: 0.88em; }
+
+            .section-title {
+                font-size: 1em;
+                padding: 6px 10px;
+                margin: 12px 0 8px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" id="top">
+            <div class="header-copy">
+                <h1>【RW標案通知服務】</h1>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 0.85em;">💡 點選標案名稱開啟詳細頁面</p>
+            </div>
+            <div class="query-date">
+                <span class="query-date-label">查詢日期</span>
+                <strong class="query-date-value">115/12/22</strong>
+            </div>
+        </div>
+
+        <div class="toolbar" role="search">
+            <input id="tenderSearch" type="search" aria-label="搜尋標案名稱、案號或機關" placeholder="搜尋標案、案號或機關">
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="標案類型">
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-type-tab="tender">招標 (55)</button>
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-type-tab="appeal">公開徵求 (61)</button>
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-type-tab="reading">公開閱覽 (7)</button>
+        </div>
+        <div class="result-count" id="resultCount" aria-live="polite" hidden></div>
+
+        <div class="content">
+            <section class="list-panel" data-panel="tender">
+                <div class="section-title" id="tender-section">🏗️ 招標案件</div>
+                
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="冬山鄉116年監視系統暨防災數位廣播(大聲公)租賃（含維護管理）採購案 115-12-15 宜蘭縣冬山鄉公所">
+                    <div class="card-heading"><h3 class="project-title">1. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzNDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">冬山鄉116年監視系統暨防災數位廣播(大聲公)租賃（含維護管理）採購案</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115-12-15</div>
+                        <div class="detail-item"><strong>機關名稱</strong>宜蘭縣冬山鄉公所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 4,011,600</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzNDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度牡丹水庫搶修搶險及維護作業(開口合約) 116-MD-07 經濟部水利署南區水資源分署">
+                    <div class="card-heading"><h3 class="project-title">2. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzNDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度牡丹水庫搶修搶險及維護作業(開口合約)</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-MD-07</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署南區水資源分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 2,540,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzNDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="監視系統數位化及科技安全網建置採購案 115-025 法務部矯正署臺東監獄">
+                    <div class="card-heading"><h3 class="project-title">3. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzMzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">監視系統數位化及科技安全網建置採購案</a></h3><div class="deadline">截止投標 115/12/28</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115-025</div>
+                        <div class="detail-item"><strong>機關名稱</strong>法務部矯正署臺東監獄</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 43,256,472</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzMzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="116年度永康區雨水下水道開孔清疏維護工程(開口契約) 11501126 臺南市永康區公所">
+                    <div class="card-heading"><h3 class="project-title">4. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzMjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度永康區雨水下水道開孔清疏維護工程(開口契約)</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>11501126</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺南市永康區公所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 2,576,501</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUzMjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="數位床頭卡系統 HJ15475P384 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">5. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyNDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">數位床頭卡系統</a></h3><div class="deadline">截止投標 115/12/31</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HJ15475P384</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 9,576,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyNDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="115年雲林縣數位地標LED牆數位公共藝術暨在地文化影像內容採購案 1152R10039 雲林縣政府">
+                    <div class="card-heading"><h3 class="project-title">6. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyNDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">115年雲林縣數位地標LED牆數位公共藝術暨在地文化影像內容採購案</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1152R10039</div>
+                        <div class="detail-item"><strong>機關名稱</strong>雲林縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,450,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyNDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年水質監測儀器修護採購 115213 台灣自來水股份有限公司第一區管理處">
+                    <div class="card-heading"><h3 class="project-title">7. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyMzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年水質監測儀器修護採購</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115213</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第一區管理處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,461,087</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyMzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="桃園「有頭鹿」職能訓練場－116年度培養數位新世代計畫 1151217-1 桃園市政府工務局">
+                    <div class="card-heading"><h3 class="project-title">8. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyMjM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">桃園「有頭鹿」職能訓練場－116年度培養數位新世代計畫</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151217-1</div>
+                        <div class="detail-item"><strong>機關名稱</strong>桃園市政府工務局</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 4,422,350</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUyMjM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="醫療影像數位品質管理系統 HJ15272P407 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">9. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUxMzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">醫療影像數位品質管理系統</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HJ15272P407</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 860,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUxMzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度高屏溪、東港溪水系及屏東海堤設施水利建造物監測設備維運工作 M116019 經濟部水利署第七河川分署">
+                    <div class="card-heading"><h3 class="project-title">10. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwNTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度高屏溪、東港溪水系及屏東海堤設施水利建造物監測設備維運工作</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>M116019</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署第七河川分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 350,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwNTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度食品藥物及食品容器具委託監測研究案 A115045 嘉義市政府衛生局">
+                    <div class="card-heading"><h3 class="project-title">11. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度食品藥物及食品容器具委託監測研究案</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>A115045</div>
+                        <div class="detail-item"><strong>機關名稱</strong>嘉義市政府衛生局</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,500,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度雲林縣固定污染源連續自動監測設施(CEMS)查核管制計畫 116-019 雲林縣環境保護局">
+                    <div class="card-heading"><h3 class="project-title">12. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度雲林縣固定污染源連續自動監測設施(CEMS)查核管制計畫</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-019</div>
+                        <div class="detail-item"><strong>機關名稱</strong>雲林縣環境保護局</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 6,500,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="台電離岸風場海洋污染防治資材租賃服務 6931500052 台灣電力股份有限公司再生能源處">
+                    <div class="card-heading"><h3 class="project-title">13. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">台電離岸風場海洋污染防治資材租賃服務</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>6931500052</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司再生能源處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 8,548,292</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzUwMDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度高雄港、安平港、布袋港及澎湖港碼頭水下檢查工作(開口契約) 115-E-08 臺灣港務股份有限公司高雄港務分公司">
+                    <div class="card-heading"><h3 class="project-title">14. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ5NDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度高雄港、安平港、布袋港及澎湖港碼頭水下檢查工作(開口契約)</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115-E-08</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺灣港務股份有限公司高雄港務分公司</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 9,384,433</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ5NDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="115年「數位學習精進方案」軟體財物採購第1案 1150219 國立嘉義高級中學">
+                    <div class="card-heading"><h3 class="project-title">15. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ5MTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">115年「數位學習精進方案」軟體財物採購第1案</a></h3><div class="deadline">截止投標 115/12/28</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150219</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國立嘉義高級中學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 462,300</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ5MTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="檢驗資訊系統(基隆分院) HJ16710P142 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">16. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4OTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">檢驗資訊系統(基隆分院)</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HJ16710P142</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 2,800,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4OTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="長期照顧資訊系統跨系統FHIR標準化與資料整合建置案 M1509557 衛生福利部">
+                    <div class="card-heading"><h3 class="project-title">17. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTM0Njk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">長期照顧資訊系統跨系統FHIR標準化與資料整合建置案</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>M1509557</div>
+                        <div class="detail-item"><strong>機關名稱</strong>衛生福利部</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 19,800,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTM0Njk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="雲林縣西螺鎮吉興街及光復西路C幹線雨水下水道工程 1151A30024 雲林縣政府">
+                    <div class="card-heading"><h3 class="project-title">18. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjAxNjM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">雲林縣西螺鎮吉興街及光復西路C幹線雨水下水道工程</a></h3><div class="deadline">截止投標 116/01/07</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151A30024</div>
+                        <div class="detail-item"><strong>機關名稱</strong>雲林縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 50,062,461</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjAxNjM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度鳳林工作站農田水利設施維護開口契約 HL116_M004 農業部農田水利署">
+                    <div class="card-heading"><h3 class="project-title">19. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4Nzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度鳳林工作站農田水利設施維護開口契約</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HL116_M004</div>
+                        <div class="detail-item"><strong>機關名稱</strong>農業部農田水利署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,993,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4Nzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度澎湖所外場站監測設備維護單價 DC-116-0729-0002 台灣自來水股份有限公司第七區管理處">
+                    <div class="card-heading"><h3 class="project-title">20. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4NTQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度澎湖所外場站監測設備維護單價</a></h3><div class="deadline">截止投標 116/01/06</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>DC-116-0729-0002</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第七區管理處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 9,881,421</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4NTQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="115年度嘉義縣市區汽車客運無障礙服務及性平友善調查 115YA691 嘉義縣政府">
+                    <div class="card-heading"><h3 class="project-title">21. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4NDI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">115年度嘉義縣市區汽車客運無障礙服務及性平友善調查</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115YA691</div>
+                        <div class="detail-item"><strong>機關名稱</strong>嘉義縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 879,900</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4NDI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="116-117年職業訓練數位圖文暨網路行銷設計與影片創作班實習材料開口契約 yctrb1150179 勞動部勞動力發展署雲嘉南分署">
+                    <div class="card-heading"><h3 class="project-title">22. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4MTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-117年職業訓練數位圖文暨網路行銷設計與影片創作班實習材料開口契約</a></h3><div class="deadline">截止投標 115/12/28</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>yctrb1150179</div>
+                        <div class="detail-item"><strong>機關名稱</strong>勞動部勞動力發展署雲嘉南分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,493,034</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ4MTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="具雷射測距功能之GNSS衛星定位測量儀器採購案 A1151229-1 國立中正大學">
+                    <div class="card-heading"><h3 class="project-title">23. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ3ODc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">具雷射測距功能之GNSS衛星定位測量儀器採購案</a></h3><div class="deadline">截止投標 115/12/28</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>A1151229-1</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國立中正大學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 300,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ3ODc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="臺東縣金峰鄉116年度資訊系統設備維護服務勞務採購案 115-F03 臺東縣金峰鄉公所">
+                    <div class="card-heading"><h3 class="project-title">24. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ3ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺東縣金峰鄉116年度資訊系統設備維護服務勞務採購案</a></h3><div class="deadline">截止投標 115/12/28</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115-F03</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺東縣金峰鄉公所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 200,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ3ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年金門工商休閒園區第一期開發區污水廠及產業園區施工階段環境監測委託案 1150102965 金門縣政府">
+                    <div class="card-heading"><h3 class="project-title">25. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ2ODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年金門工商休閒園區第一期開發區污水廠及產業園區施工階段環境監測委託案</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150102965</div>
+                        <div class="detail-item"><strong>機關名稱</strong>金門縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 6,002,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ2ODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度新竹縣新埔鎮地籍圖重測委託辦理案 1154213483 新竹縣政府">
+                    <div class="card-heading"><h3 class="project-title">26. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjM0NTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度新竹縣新埔鎮地籍圖重測委託辦理案</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1154213483</div>
+                        <div class="detail-item"><strong>機關名稱</strong>新竹縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 13,349,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjM0NTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="海洋保育署全球資訊網站規劃及重建 116-P-20 海洋委員會海洋保育署">
+                    <div class="card-heading"><h3 class="project-title">27. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ1NDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">海洋保育署全球資訊網站規劃及重建</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-P-20</div>
+                        <div class="detail-item"><strong>機關名稱</strong>海洋委員會海洋保育署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 4,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ1NDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="寶山第二水庫放流警報系統設備更新 115pb10 經濟部水利署北區水資源分署">
+                    <div class="card-heading"><h3 class="project-title">28. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">寶山第二水庫放流警報系統設備更新</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115pb10</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署北區水資源分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 4,501,526</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="116-117年度臺東縣海岸線地區農村建設工程改善維護開口契約 1160102 農業部農村發展及水土保持署臺東分署">
+                    <div class="card-heading"><h3 class="project-title">29. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0NzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-117年度臺東縣海岸線地區農村建設工程改善維護開口契約</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1160102</div>
+                        <div class="detail-item"><strong>機關名稱</strong>農業部農村發展及水土保持署臺東分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 27,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0NzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="臺中市沙鹿區光華路GN幹線雨水下水道工程 11512210317 臺中市政府水利局">
+                    <div class="card-heading"><h3 class="project-title">30. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0NzA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺中市沙鹿區光華路GN幹線雨水下水道工程</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>11512210317</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺中市政府水利局</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 46,083,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0NzA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="116年度嘉義市雨水下水道清淤工程開口契約(第1標) 115362 嘉義市政府">
+                    <div class="card-heading"><h3 class="project-title">31. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0Mzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度嘉義市雨水下水道清淤工程開口契約(第1標)</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115362</div>
+                        <div class="detail-item"><strong>機關名稱</strong>嘉義市政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 2,500,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0Mzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度石門水庫園區景觀維護 115C67 經濟部水利署北區水資源分署">
+                    <div class="card-heading"><h3 class="project-title">32. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0MDc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度石門水庫園區景觀維護</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115C67</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署北區水資源分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 19,400,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQ0MDc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116-117年度「社會工作人員智慧決策行動平臺優化案」 M1604239 衛生福利部">
+                    <div class="card-heading"><h3 class="project-title">33. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQzMDA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-117年度「社會工作人員智慧決策行動平臺優化案」</a></h3><div class="deadline">截止投標 116/01/15</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>M1604239</div>
+                        <div class="detail-item"><strong>機關名稱</strong>衛生福利部</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 38,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQzMDA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度光復工作站農田水利設施維護開口契約 HL116_M005 農業部農田水利署">
+                    <div class="card-heading"><h3 class="project-title">34. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyOTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度光復工作站農田水利設施維護開口契約</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HL116_M005</div>
+                        <div class="detail-item"><strong>機關名稱</strong>農業部農田水利署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,993,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyOTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度瑞穗工作站農田水利設施維護開口契約 HL116_M006 農業部農田水利署">
+                    <div class="card-heading"><h3 class="project-title">35. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyNjU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度瑞穗工作站農田水利設施維護開口契約</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HL116_M006</div>
+                        <div class="detail-item"><strong>機關名稱</strong>農業部農田水利署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,993,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyNjU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="運動部全民運動署「116年度全民運動資訊系統維運及擴充案」 116-02-001 運動部全民運動署">
+                    <div class="card-heading"><h3 class="project-title">36. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTEyMDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">運動部全民運動署「116年度全民運動資訊系統維運及擴充案」</a></h3><div class="deadline">截止投標 116/01/20</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-02-001</div>
+                        <div class="detail-item"><strong>機關名稱</strong>運動部全民運動署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 19,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTEyMDM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="大安溪大甲溪及烏溪河道沖刷潛勢分析及監測技術應用規劃 MOEAWRA1160162 經濟部水利署第三河川分署">
+                    <div class="card-heading"><h3 class="project-title">37. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyNTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">大安溪大甲溪及烏溪河道沖刷潛勢分析及監測技術應用規劃</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MOEAWRA1160162</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署第三河川分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 3,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyNTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="人工智慧應用工程系「JetsonOrinNX16G開發板」購案 CYAD1151139 國立勤益科技大學">
+                    <div class="card-heading"><h3 class="project-title">38. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyMDk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">人工智慧應用工程系「JetsonOrinNX16G開發板」購案</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開取得電子報價單</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>CYAD1151139</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國立勤益科技大學</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 399,200</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQyMDk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年空污減量暨環評智慧線上審核系統導入及維運計畫 1150106477 桃園市政府環境保護局">
+                    <div class="card-heading"><h3 class="project-title">39. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxOTQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年空污減量暨環評智慧線上審核系統導入及維運計畫</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150106477</div>
+                        <div class="detail-item"><strong>機關名稱</strong>桃園市政府環境保護局</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 5,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxOTQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度大甲溪大斷面測量計畫 116-B-003-03-001-005 經濟部水利署第三河川分署">
+                    <div class="card-heading"><h3 class="project-title">40. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度大甲溪大斷面測量計畫</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-B-003-03-001-005</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署第三河川分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 7,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="臺中市豐原區116年度中小排、雨水下水道及各級排水路(不含道路側溝)等改善維護工程等2件委託設計監造 115022 臺中市豐原區公所">
+                    <div class="card-heading"><h3 class="project-title">41. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxNTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺中市豐原區116年度中小排、雨水下水道及各級排水路(不含道路側溝)等改善維護工程等2件委託設計監造</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開取得報價單或企劃書</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115022</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺中市豐原區公所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 389,802</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxNTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="國家圖書館南部分館智慧雙向翻譯設備採購案 115-A-080 國家圖書館">
+                    <div class="card-heading"><h3 class="project-title">42. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxMjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">國家圖書館南部分館智慧雙向翻譯設備採購案</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115-A-080</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國家圖書館</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 3,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzQxMjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度曾文水庫大壩暨附屬結構安全檢查及監測分析 MOEAWRA1160100 經濟部水利署南區水資源分署">
+                    <div class="card-heading"><h3 class="project-title">43. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTI5MjQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度曾文水庫大壩暨附屬結構安全檢查及監測分析</a></h3><div class="deadline">截止投標 116/01/05</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MOEAWRA1160100</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署南區水資源分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 11,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTI5MjQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="「宜蘭縣政府建築執照檔案掃描建檔及地籍套繪圖掃描暨查詢系統第九期建置」案 CNSL116010 宜蘭縣政府">
+                    <div class="card-heading"><h3 class="project-title">44. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM5NzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">「宜蘭縣政府建築執照檔案掃描建檔及地籍套繪圖掃描暨查詢系統第九期建置」案</a></h3><div class="deadline">截止投標 116/01/07</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>CNSL116010</div>
+                        <div class="detail-item"><strong>機關名稱</strong>宜蘭縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 5,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM5NzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度宜蘭縣轄內縣、鄉道公路系統設施資訊調查委託專業服務 TRSL116022 宜蘭縣政府">
+                    <div class="card-heading"><h3 class="project-title">45. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTk0Nzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度宜蘭縣轄內縣、鄉道公路系統設施資訊調查委託專業服務</a></h3><div class="deadline">截止投標 116/01/04</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>TRSL116022</div>
+                        <div class="detail-item"><strong>機關名稱</strong>宜蘭縣政府</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 11,487,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTk0Nzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="藍色科學力：116年海洋科學序列OSS校園行動計畫 NAMR116004 國家海洋研究院">
+                    <div class="card-heading"><h3 class="project-title">46. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM4ODY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">藍色科學力：116年海洋科學序列OSS校園行動計畫</a></h3><div class="deadline">截止投標 116/01/07</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>NAMR116004</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國家海洋研究院</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 9,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM4ODY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116-117年綠島及蘭嶼自主珊瑚礁監測結構（ARMS）監測計畫 NAMR116008 國家海洋研究院">
+                    <div class="card-heading"><h3 class="project-title">47. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM4Nzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-117年綠島及蘭嶼自主珊瑚礁監測結構（ARMS）監測計畫</a></h3><div class="deadline">截止投標 116/01/07</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>NAMR116008</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國家海洋研究院</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 5,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM4Nzk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="霧台至舊好茶傳統古道遺址調查與發展研究計畫 A11577(更正公告) 屏東縣霧臺鄉公所">
+                    <div class="card-heading"><h3 class="project-title">48. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM3NzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">霧台至舊好茶傳統古道遺址調查與發展研究計畫</a></h3><div class="deadline">截止投標 115/12/31</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>A11577(更正公告)</div>
+                        <div class="detail-item"><strong>機關名稱</strong>屏東縣霧臺鄉公所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 1,800,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM3NzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="工業級光學三維測量儀 LA16001P507 國防部軍備局生產製造中心">
+                    <div class="card-heading"><h3 class="project-title">49. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM2Mzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">工業級光學三維測量儀</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>LA16001P507</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部軍備局生產製造中心</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 29,000,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM2Mzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年度南投縣中寮鄉中寮段地籍圖重測委外辦理採購案 NANTOU-1151221-01 南投縣南投地政事務所">
+                    <div class="card-heading"><h3 class="project-title">50. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM0ODc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度南投縣中寮鄉中寮段地籍圖重測委外辦理採購案</a></h3><div class="deadline">截止投標 116/01/11</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>NANTOU-1151221-01</div>
+                        <div class="detail-item"><strong>機關名稱</strong>南投縣南投地政事務所</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 13,300,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM0ODc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年防疫政策民意調查計畫採購案 LA115033(更正公告) 衛生福利部疾病管制署">
+                    <div class="card-heading"><h3 class="project-title">51. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM0ODM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年防疫政策民意調查計畫採購案</a></h3><div class="deadline">截止投標 116/01/11</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>LA115033(更正公告)</div>
+                        <div class="detail-item"><strong>機關名稱</strong>衛生福利部疾病管制署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 4,200,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzM0ODM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="116年旗山所水質監測儀器保養維護單價發包 W7-116-0703-02 台灣自來水股份有限公司第七區管理處">
+                    <div class="card-heading"><h3 class="project-title">52. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzIwMzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年旗山所水質監測儀器保養維護單價發包</a></h3><div class="deadline">截止投標 116/01/08</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>W7-116-0703-02</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第七區管理處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 729,746</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MzIwMzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="勞務類" data-search="新北市智慧道路管理中心2.0統包工程委託監造 1151230B(更正公告) 新北市政府採購處">
+                    <div class="card-heading"><h3 class="project-title">53. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjM1NTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">新北市智慧道路管理中心2.0統包工程委託監造</a></h3><div class="deadline">截止投標 115/12/30</div></div>
+                    <div class="badges"><span class="badge">勞務類</span><span class="badge badge-way">經公開評選或公開徵求之限制性招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151230B(更正公告)</div>
+                        <div class="detail-item"><strong>機關名稱</strong>新北市政府採購處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 2,300,000</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjM1NTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="財物類" data-search="116年六區水質監測儀器汰換及新設 WR-116-060411-02(更正公告) 台灣自來水股份有限公司第六區管理處">
+                    <div class="card-heading"><h3 class="project-title">54. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTU5Mzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年六區水質監測儀器汰換及新設</a></h3><div class="deadline">截止投標 115/12/29</div></div>
+                    <div class="badges"><span class="badge">財物類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>WR-116-060411-02(更正公告)</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第六區管理處</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 3,727,500</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTU5Mzc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card tender" data-tender-card data-type="tender" data-category="工程類" data-search="116年度台東海岸緊急搶險(修)工程(開口契約) 116-I-01010-002-151(更正公告) 經濟部水利署第八河川分署">
+                    <div class="card-heading"><h3 class="project-title">55. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTU1MjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度台東海岸緊急搶險(修)工程(開口契約)</a></h3><div class="deadline">截止投標 115/12/31</div></div>
+                    <div class="badges"><span class="badge">工程類</span><span class="badge badge-way">公開招標</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-I-01010-002-151(更正公告)</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署第八河川分署</div>
+                        <div class="detail-item"><strong>公告日期</strong>115/12/22</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 3,195,999</span></div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MTU1MjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                
+                <div class="empty-state filter-empty" hidden>沒有符合目前篩選條件的案件</div>
+            </section>
+
+            <section class="list-panel" data-panel="appeal">
+                <div class="section-title appeal" id="appeal-section">📋 公開徵求</div>
+                
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="台北P/SCGIS拆除工作 20261221 台灣電力股份有限公司台北供電區營運處">
+                    <div class="card-heading"><h3 class="project-title">1. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4OTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">台北P/SCGIS拆除工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>20261221</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司台北供電區營運處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/22─115/12/30</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4OTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="3號航空P.P.質郵袋(A330CN) 116-2-34 中華郵政股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">2. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY5NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">3號航空P.P.質郵袋(A330CN)</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-2-34</div>
+                        <div class="detail-item"><strong>機關名稱</strong>中華郵政股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/22─115/12/29</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY5NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年度隘寮溪斷面118至斷面120河段疏濬工程兼供土石採售分離計畫(開口合約)--支出(保全標) M116026 經濟部水利署第七河川分署">
+                    <div class="card-heading"><h3 class="project-title">3. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY5ODY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度隘寮溪斷面118至斷面120河段疏濬工程兼供土石採售分離計畫(開口合約)--支出(保全標)</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>M116026</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署第七河川分署</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/22─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY5ODY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="彰化縣衛生局智慧稽查語音辨識暨電子紀錄整合系統建置案 1151217 彰化縣衛生局">
+                    <div class="card-heading"><h3 class="project-title">4. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3NDQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">彰化縣衛生局智慧稽查語音辨識暨電子紀錄整合系統建置案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151217</div>
+                        <div class="detail-item"><strong>機關名稱</strong>彰化縣衛生局</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3NDQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="臺灣花卉產業史料調查、口述訪談、專書撰稿暨印製 115FIIC23 農業部花卉創新園區研究發展中心">
+                    <div class="card-heading"><h3 class="project-title">5. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3OTY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺灣花卉產業史料調查、口述訪談、專書撰稿暨印製</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115FIIC23</div>
+                        <div class="detail-item"><strong>機關名稱</strong>農業部花卉創新園區研究發展中心</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─116/01/11</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3OTY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="人工智慧教學設備等3項案 FN16029P 陸軍軍官學校">
+                    <div class="card-heading"><h3 class="project-title">6. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NDc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">人工智慧教學設備等3項案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>FN16029P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>陸軍軍官學校</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NDc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="粗坑機組溫度監測及控制系統擴充改善採購帶安裝 KS-OPR-1151218 台灣電力股份有限公司桂山發電廠">
+                    <div class="card-heading"><h3 class="project-title">7. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NDg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">粗坑機組溫度監測及控制系統擴充改善採購帶安裝</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>KS-OPR-1151218</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司桂山發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NDg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年度海洋研究事務工作勞務承攬 NAMR116033 國家海洋研究院">
+                    <div class="card-heading"><h3 class="project-title">8. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NzE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度海洋研究事務工作勞務承攬</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>NAMR116033</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國家海洋研究院</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NzE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="委託辦理推動116年海岸評鑑方案 OAC115D007 海洋委員會">
+                    <div class="card-heading"><h3 class="project-title">9. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NjU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">委託辦理推動116年海岸評鑑方案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>OAC115D007</div>
+                        <div class="detail-item"><strong>機關名稱</strong>海洋委員會</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─116/01/08</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4NjU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年海域活動場域資訊顯示及水域安全教育互動平台裝置租賃及維運服務 OAC115D008 海洋委員會">
+                    <div class="card-heading"><h3 class="project-title">10. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4Njc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年海域活動場域資訊顯示及水域安全教育互動平台裝置租賃及維運服務</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>OAC115D008</div>
+                        <div class="detail-item"><strong>機關名稱</strong>海洋委員會</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─116/01/08</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY4Njc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="排放水監測系統年度保養校正維護工作 B20261217 台灣中油股份有限公司探採事業部採油工程處">
+                    <div class="card-heading"><h3 class="project-title">11. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3NjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">排放水監測系統年度保養校正維護工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>B20261217</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司探採事業部採油工程處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/21─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3NjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="地理資訊管理模組等3項 CE17001 國防部">
+                    <div class="card-heading"><h3 class="project-title">12. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3Mzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">地理資訊管理模組等3項</a></h3></div>
+                    <div class="badges"><span class="badge badge-revoked">公告已撤銷</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>CE17001</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─116/01/11</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3Mzg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="智慧鐵道雲平台建置案 B11600006 臺中捷運股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">13. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NzQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">智慧鐵道雲平台建置案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>B11600006</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺中捷運股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NzQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116~117年林口發電廠煙氣排放監測儀器維護與檢測工作 B100102848 台灣電力股份有限公司林口發電廠">
+                    <div class="card-heading"><h3 class="project-title">14. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MDY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116~117年林口發電廠煙氣排放監測儀器維護與檢測工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>B100102848</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司林口發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MDY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="600GPM航空加油車1輛及300GPM航空加油車1輛 1151217 台灣中油股份有限公司油品行銷事業部">
+                    <div class="card-heading"><h3 class="project-title">15. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY2ODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">600GPM航空加油車1輛及300GPM航空加油車1輛</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151217</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司油品行銷事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY2ODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="3D掃描型量測儀1台採購案 116C003 勞動部勞動力發展署中彰投分署">
+                    <div class="card-heading"><h3 class="project-title">16. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">3D掃描型量測儀1台採購案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116C003</div>
+                        <div class="detail-item"><strong>機關名稱</strong>勞動部勞動力發展署中彰投分署</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="台中港供油服務中心增設儲槽工程施工期間及營運階段環境監測工作 DEB1500007 台灣中油股份有限公司油品行銷事業部">
+                    <div class="card-heading"><h3 class="project-title">17. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY2OTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">台中港供油服務中心增設儲槽工程施工期間及營運階段環境監測工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>DEB1500007</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司油品行銷事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/18─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY2OTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="環狀線旅客導遊資訊系統46吋螢幕主機採購 08A1512D170 新北大眾捷運股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">18. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">環狀線旅客導遊資訊系統46吋螢幕主機採購</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>08A1512D170</div>
+                        <div class="detail-item"><strong>機關名稱</strong>新北大眾捷運股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY3MTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="台灣電力公司深澳智慧儲能園區儲能系統1套第7次公開線上說明會 653115121501 台灣電力股份有限公司輸變電工程處">
+                    <div class="card-heading"><h3 class="project-title">19. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU4NTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">台灣電力公司深澳智慧儲能園區儲能系統1套第7次公開線上說明會</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>653115121501</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司輸變電工程處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/10─116/01/15</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU4NTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="數位電表等6項 PK16210P 國防部海軍司令部">
+                    <div class="card-heading"><h3 class="project-title">20. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NDA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">數位電表等6項</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>PK16210P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部海軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>02</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NDA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="桃廠航灌課12吋及10吋航空燃油管線改管遷移工程 MDA1570042 台灣中油股份有限公司煉製事業部桃園煉油廠">
+                    <div class="card-heading"><h3 class="project-title">21. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1Mjc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">桃廠航灌課12吋及10吋航空燃油管線改管遷移工程</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MDA1570042</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部桃園煉油廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1Mjc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="建置數位健康管理平台 HJ16264P 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">22. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">建置數位健康管理平台</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HJ16264P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MzY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="新一代醫療資訊系統增修暨優化案 HJ16263P 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">23. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">新一代醫療資訊系統增修暨優化案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HJ16263P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年度曾文水庫警衛勤務共同供應契約廠商公開徵求案 116-ZW-016 經濟部水利署南區水資源分署">
+                    <div class="card-heading"><h3 class="project-title">24. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度曾文水庫警衛勤務共同供應契約廠商公開徵求案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-ZW-016</div>
+                        <div class="detail-item"><strong>機關名稱</strong>經濟部水利署南區水資源分署</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="深澳文件掃描數位化作業案 RHD1503001 台灣中油股份有限公司液化石油氣事業部">
+                    <div class="card-heading"><h3 class="project-title">25. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">深澳文件掃描數位化作業案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>RHD1503001</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司液化石油氣事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="軌道監測系統租賃採購 08A1512B167 新北大眾捷運股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">26. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">軌道監測系統租賃採購</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>08A1512B167</div>
+                        <div class="detail-item"><strong>機關名稱</strong>新北大眾捷運股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/17─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY1NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年度緊急救護品質及智慧資訊效能提升購置及維護緊急救護訓練教具計畫 116001-2 臺東縣消防局">
+                    <div class="card-heading"><h3 class="project-title">27. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0OTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度緊急救護品質及智慧資訊效能提升購置及維護緊急救護訓練教具計畫</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116001-2</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺東縣消防局</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0OTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="智慧警監建置(含整合) JH16100P 國防部軍備局生產製造中心">
+                    <div class="card-heading"><h3 class="project-title">28. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NzQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">智慧警監建置(含整合)</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>JH16100P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部軍備局生產製造中心</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0NzQ=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="核三廠水庫消防車、化學消防車採購案 B003526904 台灣電力股份有限公司第三核能發電廠">
+                    <div class="card-heading"><h3 class="project-title">29. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzNDI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">核三廠水庫消防車、化學消防車採購案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>B003526904</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司第三核能發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzNDI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="「三軍總醫院松山分院」門牌名家題字設計暨製作安裝採購 NG16034P 國防醫學大學">
+                    <div class="card-heading"><h3 class="project-title">30. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">「三軍總醫院松山分院」門牌名家題字設計暨製作安裝採購</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>NG16034P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防醫學大學</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年核三廠二號機水下攝影及燃料修復工作技術服務 B200002581 台灣電力股份有限公司第三核能發電廠">
+                    <div class="card-heading"><h3 class="project-title">31. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年核三廠二號機水下攝影及燃料修復工作技術服務</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>B200002581</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司第三核能發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116-118年度海洋保育國際事務及教育推廣交流活動專案管理計畫 116-P-50 海洋委員會海洋保育署">
+                    <div class="card-heading"><h3 class="project-title">32. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-118年度海洋保育國際事務及教育推廣交流活動專案管理計畫</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-P-50</div>
+                        <div class="detail-item"><strong>機關名稱</strong>海洋委員會海洋保育署</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="儀用海水流量計 1 台灣電力股份有限公司興達發電廠">
+                    <div class="card-heading"><h3 class="project-title">33. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">儀用海水流量計</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司興達發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年度油池自動監測暨輸油管線自動測報系統維保 FA16631P 國防部陸軍司令部">
+                    <div class="card-heading"><h3 class="project-title">34. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年度油池自動監測暨輸油管線自動測報系統維保</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>FA16631P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部陸軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─116/01/08</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="案卷檔案數位化 HI16022P 國防部軍事情報局">
+                    <div class="card-heading"><h3 class="project-title">35. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">案卷檔案數位化</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>HI16022P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部軍事情報局</div>
+                        <div class="detail-item"><strong>公告次數</strong>02</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/30</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="水下聲學泛用感應器模組 115T093 國立中山大學">
+                    <div class="card-heading"><h3 class="project-title">36. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">水下聲學泛用感應器模組</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115T093</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國立中山大學</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjY0MjE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116-117年度桃廠環境影響說明書環境監測及環評追蹤查核長約工作 MOOOOOOOOO 台灣中油股份有限公司煉製事業部桃園煉油廠">
+                    <div class="card-heading"><h3 class="project-title">37. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116-117年度桃廠環境影響說明書環境監測及環評追蹤查核長約工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MOOOOOOOOO</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部桃園煉油廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>02</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/16─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYzOTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="航空噪音改善補助作業人力委外案 11512141020 國防部空軍司令部">
+                    <div class="card-heading"><h3 class="project-title">38. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYxODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">航空噪音改善補助作業人力委外案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>11512141020</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部空軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/15─116/01/14</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYxODg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年資訊系統維護 1151214 台灣電力股份有限公司大林發電廠">
+                    <div class="card-heading"><h3 class="project-title">39. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYyMzI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年資訊系統維護</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151214</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司大林發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/15─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYyMzI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="數位無線電機設備(Motorola) Q6J15A205 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">40. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYyMTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">數位無線電機設備(Motorola)</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>Q6J15A205</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/15─115/12/29</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYyMTU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="鳳山水庫電力架空隔離開關（DS）下地改善 115HH001 台灣自來水股份有限公司第七區管理處">
+                    <div class="card-heading"><h3 class="project-title">41. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYxMTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">鳳山水庫電力架空隔離開關（DS）下地改善</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115HH001</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第七區管理處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/14─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjYxMTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="水面無人載具測試海域申請 PA15D0523Z 國防部海軍司令部">
+                    <div class="card-heading"><h3 class="project-title">42. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5NTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">水面無人載具測試海域申請</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>PA15D0523Z</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部海軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/11─116/01/11</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5NTc=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="大林發電廠大六機海水電解變壓整流器一批採購帶安裝 20261210 台灣電力股份有限公司大林發電廠">
+                    <div class="card-heading"><h3 class="project-title">43. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5OTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">大林發電廠大六機海水電解變壓整流器一批採購帶安裝</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>20261210</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司大林發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/11─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5OTg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="花東供電區營運處土木工程委託測量技術服務工作 115LP-001 台灣電力股份有限公司花東供電區營運處">
+                    <div class="card-heading"><h3 class="project-title">44. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5NTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">花東供電區營運處土木工程委託測量技術服務工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>115LP-001</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司花東供電區營運處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/11─116/01/13</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU5NTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="觀音儲運課防止貯存系統污染地下水體監測設備設置及監測相關工作 MEB1550036 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">45. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjM5ODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">觀音儲運課防止貯存系統污染地下水體監測設備設置及監測相關工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MEB1550036</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/11/23─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjM5ODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="烏材林儲運課防止貯存系統污染地下水體監測設備設置及監測相關工作 MEB1550035 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">46. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjM5ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">烏材林儲運課防止貯存系統污染地下水體監測設備設置及監測相關工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MEB1550035</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/11/23─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjM5ODA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="大林煉油廠防止貯存系統污染地下水體法定監測及管理工作 MEB1550039 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">47. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3MjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">大林煉油廠防止貯存系統污染地下水體法定監測及管理工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MEB1550039</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/09─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3MjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="新式野戰式氣象觀測系統 EX15012P 國防部空軍司令部">
+                    <div class="card-heading"><h3 class="project-title">48. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">新式野戰式氣象觀測系統</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>EX15012P</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部空軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>03</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/10─116/01/11</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3NjA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="航空城事業廢污水廠預定納管範圍用戶接管輔導團 1151207-A1 桃園市政府經濟發展局">
+                    <div class="card-heading"><h3 class="project-title">49. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3MTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">航空城事業廢污水廠預定納管範圍用戶接管輔導團</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151207-A1</div>
+                        <div class="detail-item"><strong>機關名稱</strong>桃園市政府經濟發展局</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/09─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjU3MTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="台中廠備援海水泵浦與馬達維護工作 LDE1550003 台灣中油股份有限公司天然氣事業部台中液化天然氣廠">
+                    <div class="card-heading"><h3 class="project-title">50. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMTQzMTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">台中廠備援海水泵浦與馬達維護工作</a></h3></div>
+                    <div class="badges"><span class="badge badge-revoked">公告已撤銷</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>LDE1550003</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司天然氣事業部台中液化天然氣廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/08/31─116/09/07</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMTQzMTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="氣體監測器RAD8一部，徵求報價 RAD8I2450 國家原子能科技研究院">
+                    <div class="card-heading"><h3 class="project-title">51. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUzNzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">氣體監測器RAD8一部，徵求報價</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>RAD8I2450</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國家原子能科技研究院</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/07─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUzNzM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116~117年溫排水自動監測及連線傳輸設備(CWMS)維護工作 20260101W1 台灣電力股份有限公司大林發電廠">
+                    <div class="card-heading"><h3 class="project-title">52. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUyODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116~117年溫排水自動監測及連線傳輸設備(CWMS)維護工作</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>20260101W1</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣電力股份有限公司大林發電廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/04─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUyODI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="大林廠E/F區CPI連續式水質自動監測系統(採購帶安裝) Q6L15A174 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">53. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUyNjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">大林廠E/F區CPI連續式水質自動監測系統(採購帶安裝)</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>Q6L15A174</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/04─115/12/24</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjUyNjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="4路車用數位式錄影系統主機83PC 1150827N016 國營臺灣鐵路股份有限公司富岡機廠">
+                    <div class="card-heading"><h3 class="project-title">54. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjQ5OTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">4路車用數位式錄影系統主機83PC</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150827N016</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國營臺灣鐵路股份有限公司富岡機廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>02</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/12/02─116/02/26</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjQ5OTI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="旅客資訊系統控制器等16項 1150827N003 國營臺灣鐵路股份有限公司富岡機廠">
+                    <div class="card-heading"><h3 class="project-title">55. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjMzMDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">旅客資訊系統控制器等16項</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150827N003</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國營臺灣鐵路股份有限公司富岡機廠</div>
+                        <div class="detail-item"><strong>公告次數</strong>02</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/11/17─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjMzMDE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="116年多功能數位共創空間整合建置案 1150219174 花蓮縣政府">
+                    <div class="card-heading"><h3 class="project-title">56. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjI2MTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年多功能數位共創空間整合建置案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150219174</div>
+                        <div class="detail-item"><strong>機關名稱</strong>花蓮縣政府</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/11/11─116/03/02</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjI2MTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="宏南宿舍區房舍白蟻防治與監測委託服務案 MEA15000xxx 台灣中油股份有限公司煉製事業部">
+                    <div class="card-heading"><h3 class="project-title">57. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjA3MDY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">宏南宿舍區房舍白蟻防治與監測委託服務案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MEA15000xxx</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣中油股份有限公司煉製事業部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/10/22─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjA3MDY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="臺東縣消防局建構數位韌性防救災緊急通訊系統中程計畫-116年度LTE行動通訊整合設備財務採購案 1151023 臺東縣消防局">
+                    <div class="card-heading"><h3 class="project-title">58. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjA4NjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺東縣消防局建構數位韌性防救災緊急通訊系統中程計畫-116年度LTE行動通訊整合設備財務採購案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1151023</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺東縣消防局</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/10/27─116/11/03</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMjA4NjY=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="七堵機務段管線系統改善暨立體停車場、智慧中央監控中心新建工程委託專案管理及委託規劃設計監造技術服務 MGY00-115A0004 國營臺灣鐵路股份有限公司七堵機務段">
+                    <div class="card-heading"><h3 class="project-title">59. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMTEyMTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">七堵機務段管線系統改善暨立體停車場、智慧中央監控中心新建工程委託專案管理及委託規劃設計監造技術服務</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>MGY00-115A0004</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國營臺灣鐵路股份有限公司七堵機務段</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/08/04─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMTEyMTA=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="MHU-83D/E型掛彈車負載測試 1150330 國防部空軍司令部">
+                    <div class="card-heading"><h3 class="project-title">60. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAwOTc3Mjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">MHU-83D/E型掛彈車負載測試</a></h3></div>
+                    <div class="badges"><span class="badge badge-revoked">公告已撤銷</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150330</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部空軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/03/31─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAwOTc3Mjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card appeal" data-tender-card data-type="appeal" data-category="" data-search="MHU-83D/E掛彈車7000磅砝碼採購案 1150528 國防部空軍司令部">
+                    <div class="card-heading"><h3 class="project-title">61. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMDQyNjI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">MHU-83D/E掛彈車7000磅砝碼採購案</a></h3></div>
+                    <div class="badges"></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>1150528</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國防部空軍司令部</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>徵求日期</strong>115/06/01─115/12/31</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpAppeal?pk=NzAxMDQyNjI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                
+                <div class="empty-state filter-empty" hidden>沒有符合目前篩選條件的案件</div>
+            </section>
+
+            <section class="list-panel" data-panel="reading">
+                <div class="section-title reading" id="reading-section">📖 公開閱覽</div>
+                
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="116年南化水庫上游清淤運輸作業 W6-116-0601-06 台灣自來水股份有限公司第六區管理處">
+                    <div class="card-heading"><h3 class="project-title">1. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxMzU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116年南化水庫上游清淤運輸作業</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>W6-116-0601-06</div>
+                        <div class="detail-item"><strong>機關名稱</strong>台灣自來水股份有限公司第六區管理處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 62,007,750</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/22─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxMzU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="海洋保護區域國際合作網絡建構及政策研析委辦計畫 116-P-32 海洋委員會海洋保育署">
+                    <div class="card-heading"><h3 class="project-title">2. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxNDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">海洋保護區域國際合作網絡建構及政策研析委辦計畫</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116-P-32</div>
+                        <div class="detail-item"><strong>機關名稱</strong>海洋委員會海洋保育署</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 10,000,000</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/22─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxNDU=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="高雄港區既設CCTV整合及光纖網路監測設備建置案 TIPC115B10 臺灣港務股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">3. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxMzI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">高雄港區既設CCTV整合及光纖網路監測設備建置案</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>TIPC115B10</div>
+                        <div class="detail-item"><strong>機關名稱</strong>臺灣港務股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 51,012,266</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/21─115/12/28</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgxMzI=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="臺鐵電務智慧化提升計畫(第三代中央行車控制中心統包工程)獨立驗證與認證(IV&amp;V)委託專業服務 L0215P2113R 國營臺灣鐵路股份有限公司">
+                    <div class="card-heading"><h3 class="project-title">4. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwODM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">臺鐵電務智慧化提升計畫(第三代中央行車控制中心統包工程)獨立驗證與認證(IV&amp;V)委託專業服務</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>L0215P2113R</div>
+                        <div class="detail-item"><strong>機關名稱</strong>國營臺灣鐵路股份有限公司</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 59,249,400</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/18─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwODM=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="「2027智慧城市展高雄市政主題館規劃與執行」委外服務案 116004 高雄市政府資訊處">
+                    <div class="card-heading"><h3 class="project-title">5. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">「2027智慧城市展高雄市政主題館規劃與執行」委外服務案</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>116004</div>
+                        <div class="detail-item"><strong>機關名稱</strong>高雄市政府資訊處</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value"></span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/18─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNTk=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="116至118年新北市路邊停車收費管理資訊系統建置 38229-115-094 新北市政府交通局">
+                    <div class="card-heading"><h3 class="project-title">6. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">116至118年新北市路邊停車收費管理資訊系統建置</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>38229-115-094</div>
+                        <div class="detail-item"><strong>機關名稱</strong>新北市政府交通局</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 58,478,000</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/17─115/12/23</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNjg=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                <article class="tender-card reading" data-tender-card data-type="reading" data-category="" data-search="彰化縣員林市新生路24米計畫道路開闢工程暨彰化縣員林市新生路24米計畫道路雨水下水道改善工程等2項合併 01115028 彰化縣員林市公所">
+                    <div class="card-heading"><h3 class="project-title">7. <a href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">彰化縣員林市新生路24米計畫道路開闢工程暨彰化縣員林市新生路24米計畫道路雨水下水道改善工程等2項合併</a></h3></div>
+                    <div class="badges"><span class="badge">公開閱覽</span></div>
+                    <div class="project-details"><div class="detail-item"><strong>標案案號</strong>01115028</div>
+                        <div class="detail-item"><strong>機關名稱</strong>彰化縣員林市公所</div>
+                        <div class="detail-item"><strong>公告次數</strong>01</div>
+                        <div class="detail-item"><strong>預算金額</strong><span class="budget-value">NT$ 112,895,000</span></div>
+                        <div class="detail-item"><strong>公開閱覽期間</strong>115/12/16─115/12/22</div>
+                    </div>
+                    <div class="card-footer"><a class="details-link" href="https://web.pcc.gov.tw/prkms/urlSelector/common/tpRead?pk=NzAwMTgwNTE=&amp;openExternalBrowser=1" target="_blank" rel="noopener noreferrer">查看標案詳情</a></div>
+                </article>
+
+                
+                <div class="empty-state filter-empty" hidden>沒有符合目前篩選條件的案件</div>
+            </section>
+
+            <div class="keywords-section">
+                <h4>🔍 標案名稱篩選關鍵字(Google 表單提供)</h4>
+                <blockquote>
+                    3D, GIS, LIDAR, 測量, 測繪, 地形, 地籍, 斷面, 套繪, 樁位, 正射, 門牌, 勘測, 探測, 淤積, 淤泥, 水深, 水準, 公共設施管線, 地理資訊, 空間資訊, 資訊系統, 都市計畫, 都市發展, 航測, 航拍, 航照, 航空, 空載, 重力, 三維, 文化資產, 數位, 智慧, 建築線, 調查, 觀測, 監測, 港灣, 水庫, 水下, 海岸, 海域, 海水, 海洋, 光達, 農田, 坵塊圖資料庫, 地理圖資, 都市規劃, 都市設計, 禁限建, 都市更新, 容積移轉
+                </blockquote>
+            </div>
+        </div>
+    </div>
+
+    <!-- 回到頂部按鈕 -->
+    <a href="#top" class="back-to-top" id="backToTop" aria-label="回到頂部" title="回到頂部">
+        ⬆️ 回到頂部
+    </a>
+
+    <script>
+        const cards = Array.from(document.querySelectorAll('[data-tender-card]'));
+        const panels = Array.from(document.querySelectorAll('[data-panel]'));
+        const tabs = Array.from(document.querySelectorAll('[data-type-tab]'));
+        const searchInput = document.getElementById('tenderSearch');
+        const resultCount = document.getElementById('resultCount');
+        const firstAvailableTab = tabs.find(tab =>
+            document.querySelector(`[data-panel="${tab.dataset.typeTab}"] [data-tender-card]`));
+        let selectedType = firstAvailableTab?.dataset.typeTab ?? 'tender';
+        tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.typeTab === selectedType)));
+
+        function applyFilters() {
+            const search = searchInput.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
+            let selectedTotal = 0;
+
+            panels.forEach(panel => {
+                const panelIsSelected = panel.dataset.panel === selectedType;
+                panel.hidden = !panelIsSelected;
+                const panelCards = panel.querySelectorAll('[data-tender-card]');
+                let panelVisible = 0;
+
+                panelCards.forEach(card => {
+                    const matchesSearch = !search || card.dataset.search.toLocaleLowerCase().includes(search);
+                    const visible = panelIsSelected && matchesSearch;
+                    card.hidden = !visible;
+                    if (visible) panelVisible++;
+                });
+
+                if (panelIsSelected) {
+                    selectedTotal += panelCards.length;
+                    visibleCount += panelVisible;
+                }
+
+                const filterEmpty = panel.querySelector('.filter-empty');
+                filterEmpty.hidden = !panelIsSelected || panelCards.length === 0 || panelVisible > 0;
+            });
+
+            resultCount.textContent = `符合 ${visibleCount} / ${selectedTotal} 件`;
+            resultCount.hidden = search.length === 0;
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                selectedType = tab.dataset.typeTab;
+                tabs.forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+        applyFilters();
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('backToTop').classList.toggle('show', window.pageYOffset > 300);
+        });
+
+        document.getElementById('backToTop').addEventListener('click', event => {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
